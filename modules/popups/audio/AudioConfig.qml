@@ -1,6 +1,7 @@
 import Quickshell.Services.Pipewire
 import QtQuick
 import QtQuick.Layouts
+import "." as AudioComponents
 
 // An empty click mask prevents the window from blocking mouse events.
 //mask: Region {}
@@ -241,7 +242,7 @@ Item{
                 }
                 
             }
-            AudioVisualizer {
+            AudioComponents.AudioVisualizer {
                 Layout.fillWidth: true
                 sink: audioConfig.sink
                 barColor: primaryColor

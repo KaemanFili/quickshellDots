@@ -3,7 +3,8 @@ pragma ComponentBehavior: Bound
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
-import "../generics" as Generics
+import "../../generics" as Generics
+import "." as AudioComponents
 
 Generics.PopupSection {
     id: root
@@ -33,7 +34,7 @@ Generics.PopupSection {
             readonly property string targetName: root.sink?.name || ""
             readonly property bool captureActive: visible && root.sink?.ready === true && targetName !== ""
 
-            AudioSourceInfo {
+            AudioComponents.AudioSourceInfo {
                 id: sourceInfo
                 sink: root.sink
             }
@@ -42,7 +43,7 @@ Generics.PopupSection {
                 levels = []
                 status = captureActive ? "Waiting for audio…" : "No audio output"
                 if (captureActive) {
-                    const config = decodeURIComponent(Qt.resolvedUrl("../../config/cava-visualizer.conf").toString().replace(/^file:\/\//, ""))
+                    const config = decodeURIComponent(Qt.resolvedUrl("../../../config/cava-visualizer.conf").toString().replace(/^file:\/\//, ""))
                     capture.exec(["cava", "-p", config])
                 } else {
                     capture.running = false
