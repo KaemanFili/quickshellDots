@@ -38,6 +38,54 @@ Quickshell-owned helper scripts live in `scripts/`:
 - `scripts/set-rofi-theme` updates the `@theme` entry in the Rofi config.
 - `scripts/set-kitty-theme` updates Kitty's Quickshell-managed theme include.
 
+### Program Blocker
+
+Click the lock icon in the sidebar to open the Program Blocker. Enter an exact
+executable/process name (for example, `firefox` or `discord`) and click **Disable**
+or press Enter. Names are case sensitive; display names and launcher script names
+can differ from the actual process name. Use the name shown by `ps -u "$USER" -o comm=`.
+Disabled programs receive SIGTERM; instances still running after two seconds
+receive SIGKILL. This can discard unsaved work. **Enable** allows an individual
+program to run again, and **Enable all** clears the list. Programs are not
+automatically reopened.
+
+The **Frequently blocked** section remembers your five most frequently blocked
+programs and provides a one-click **Disable** button for each. Counts increase
+when you block an enabled program; repeated clicks on an already disabled program
+do not increase its count. Enabling programs, including **Enable all**, keeps this
+history. Ties are sorted alphabetically. Existing saved disabled lists are
+automatically migrated, counting each currently disabled program once.
+
+The QML singleton owns `scripts/program-blocker.py` and keeps it running while
+Quickshell runs, including when the popup is closed. It requires Python 3 and
+`psutil` (`python-psutil` on Arch/CachyOS). The disabled list is saved outside the
+repository at `${XDG_STATE_HOME:-~/.local/state}/quickshell/program-blocker.json`
+and restored when Quickshell starts. Blocking stops when Quickshell exits.
+Only processes owned by your user are affected; core desktop/session processes
+and shared interpreters are protected.
+
+This is a process watcher: a relaunched program can run briefly before it is
+closed (the scan interval is 250 ms). It does not change executable permissions
+or provide an operating system security boundary. Script wrappers, Flatpak apps,
+and Wine programs may need the name of their underlying process. A previous
+`chmod`-based block, such as `firefox-toggle.sh off`, must be undone separately.
+
+Open the popup or manage programs from a terminal:
+
+```sh
+qs ipc call popup toggleProgramBlocker
+qs ipc call programBlocker status
+qs ipc call programBlocker disable firefox
+qs ipc call programBlocker enable firefox
+qs ipc call programBlocker enableAll
+```
+
+Run the isolated behavior tests (they only close disposable test processes):
+
+```sh
+python3 -B -m unittest discover -s scripts -p 'test_program_blocker.py'
+```
+
 ### SDDM Theme
 
 The companion Qt 6 login theme lives in `sddm/themes/simple`. Its README includes

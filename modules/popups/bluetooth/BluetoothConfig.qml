@@ -111,6 +111,7 @@ Item {
         Generics.PopupSection {
             Layout.fillWidth: true
             title: "Unpaired"
+            expanded: false
             count: bluetoothConfig.unpairedDevices.length
             titleColor: fontColor
             fontName: fontFamily

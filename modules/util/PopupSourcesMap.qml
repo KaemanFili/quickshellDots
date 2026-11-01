@@ -6,6 +6,7 @@ QtObject {
      // Map popup names to QML file paths
     id: popupSources
     property var map: {
+        "programBlocker" : "../popups/ProgramBlockerConfig.qml",
         "systemStats" : "../popups/SystemStatsConfig.qml",
         "bluetooth" : "../popups/bluetooth/BluetoothConfig.qml",
         "audio" :     "../popups/AudioConfig.qml",

@@ -6,7 +6,7 @@ import "../global"
 PopupWindow {
     id: popup
     color: "transparent"
-    grabFocus: false
+    grabFocus: displayedPopup === "programBlocker"
 
     required property QsWindow anchorWindow
     required property var popupController
@@ -32,6 +32,17 @@ PopupWindow {
     property int animationDuration: 300
     
     visible: displayedPopup !== ""
+
+    onVisibleChanged: {
+        if (!visible && displayedPopup === "programBlocker" && requestedPopup !== "")
+            popupController.closePopup()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: popup.visible && popup.displayedPopup === "programBlocker"
+        onActivated: popup.popupController.closePopup()
+    }
     
     // Keep the native Wayland surface stable. Only popupCard changes size.
     implicitWidth: maximumPopupWidth

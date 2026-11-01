@@ -20,17 +20,23 @@ Generics.PopupSection {
 
     Loader {
         width: parent.width
-        height: active ? 140 : 0
+        height: active ? implicitHeight : 0
         visible: active
         active: root.expanded && root.visible && (root.Window.window?.visible ?? false)
 
         sourceComponent: Item {
             id: spectrum
+            implicitHeight: spectrumBars.height + 12 + sourceLabel.implicitHeight
             property var levels: []
             property string status: "Waiting for audio…"
             property double lastFrame: 0
             readonly property string targetName: root.sink?.name || ""
             readonly property bool captureActive: visible && root.sink?.ready === true && targetName !== ""
+
+            AudioSourceInfo {
+                id: sourceInfo
+                sink: root.sink
+            }
 
             function startCapture() {
                 levels = []
@@ -91,6 +97,7 @@ Generics.PopupSection {
             }
 
             Row {
+                id: spectrumBars
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
@@ -120,14 +127,17 @@ Generics.PopupSection {
             }
 
             Text {
+                id: sourceLabel
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                text: spectrum.status || "Current output audio"
+                anchors.top: spectrumBars.bottom
+                anchors.topMargin: 12
+                text: spectrum.status || sourceInfo.summary
+                textFormat: Text.PlainText
                 color: root.labelColor
                 font.family: root.fontName
                 font.pixelSize: 14
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap
             }
         }
     }

@@ -48,6 +48,7 @@ Rectangle {
 
         Loader {
             id: popupLoader
+            focus: true
             anchors.centerIn: parent
             source: root.contentSource
 

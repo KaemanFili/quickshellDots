@@ -95,6 +95,7 @@ Item {
         Generics.PopupSection {
             Layout.fillWidth: true
             title: "Available Networks"
+            expanded: false
             count: availableNetworks.count
             titleColor: fontColor
             fontName: fontFamily

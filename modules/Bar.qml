@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import "widgets"
@@ -14,6 +15,8 @@ Scope {
   property string activePopup: ""
   property var theme: ThemeManager.getCurTheme()
   property string networkType: NetworkManager.getConnectionType()
+  // Load the service with the bar, independently of the popup Loader.
+  readonly property bool programBlockerRunning: ProgramBlocker.running
 
 
   IconsMap {
@@ -53,6 +56,8 @@ Scope {
     function toggle(popupName: string): void { root.togglePopup(popupName) }
     function close(): void { root.closePopup() }
     function toggleThemeChanger(): void { root.togglePopup("themeChanger") }
+    function toggleProgramBlocker(): void { root.togglePopup("programBlocker") }
+    function showProgramBlocker(): void { root.showPopup("programBlocker") }
   }
   
   SidebarPopup {
@@ -65,6 +70,9 @@ Scope {
 
  PanelWindow {
       id: barPanel
+      // Wayland popups inherit keyboard eligibility from their layer surface.
+      WlrLayershell.keyboardFocus: root.activePopup === "programBlocker"
+          ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
       property int fullBarWidth: 40
       property int slimBarWidth: 15
       property int spacerCurveRadius: 16
@@ -124,7 +132,7 @@ Scope {
           }
 
           Repeater {
-            model: ["systemStats", "network", "audio", "bluetooth"]
+            model: ["programBlocker", "systemStats", "network", "audio", "bluetooth"]
 
             BarButton {
               required property string modelData
