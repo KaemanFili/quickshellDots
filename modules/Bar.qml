@@ -57,6 +57,8 @@ Scope {
     function close(): void { root.closePopup() }
     function toggleThemeChanger(): void { root.togglePopup("themeChanger") }
     function toggleProgramBlocker(): void { root.togglePopup("programBlocker") }
+    function toggleShortcuts(): void { root.togglePopup("shortcuts") }
+    function toggleSystemStats(): void { root.togglePopup("systemStats") }
     function showProgramBlocker(): void { root.showPopup("programBlocker") }
   }
   
@@ -71,7 +73,7 @@ Scope {
  PanelWindow {
       id: barPanel
       // Wayland popups inherit keyboard eligibility from their layer surface.
-      WlrLayershell.keyboardFocus: root.activePopup === "programBlocker"
+      WlrLayershell.keyboardFocus: ["programBlocker", "shortcuts"].includes(root.activePopup)
           ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
       property int fullBarWidth: 40
       property int slimBarWidth: 15
@@ -132,7 +134,7 @@ Scope {
           }
 
           Repeater {
-            model: ["programBlocker", "systemStats", "network", "audio", "bluetooth"]
+            model: ["network", "audio", "bluetooth"]
 
             BarButton {
               required property string modelData

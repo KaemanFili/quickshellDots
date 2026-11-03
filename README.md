@@ -40,7 +40,7 @@ Quickshell-owned helper scripts live in `scripts/`:
 
 ### Program Blocker
 
-Click the lock icon in the sidebar to open the Program Blocker. Enter an exact
+Press **Super+L** to open the Program Blocker. Enter an exact
 executable/process name (for example, `firefox` or `discord`) and click **Disable**
 or press Enter. Names are case sensitive; display names and launcher script names
 can differ from the actual process name. Use the name shown by `ps -u "$USER" -o comm=`.
@@ -86,6 +86,22 @@ Run the isolated behavior tests (they only close disposable test processes):
 python3 -B -m unittest discover -s scripts -p 'test_program_blocker.py'
 ```
 
+### Popup Shortcuts
+
+Press **Super+H** to toggle the shortcut sheet. It lists **Super+R** (application
+launcher), **Super+T** (theme changer), **Super+L** (program blocker),
+**Super+I** (system stats), and
+**Super+H** (the sheet itself). **Escape** also closes the sheet. It uses the
+existing sidebar popup and has no taskbar button or application entry.
+
+The shortcut is configured in `~/.config/hypr/hyprland.lua` and the legacy
+`hyprland.conf` fallback. Keep the list in `modules/popups/ShortcutsConfig.qml`
+in sync when adding popup shortcuts. To open it from a terminal:
+
+```sh
+qs ipc call popup toggleShortcuts
+```
+
 ### SDDM Theme
 
 The companion Qt 6 login theme lives in `sddm/themes/simple`. Its README includes
@@ -109,7 +125,7 @@ preview and installation instructions. `ThemeManager` regenerates its
 - [ ] System stats display
 - [ ] Power button
 - [ ] Calendar popup
-- [ ] Shortcuts cheat sheet popup
+- [x] Shortcuts cheat sheet popup
 - [ ] Theme changer popup improvements
 - [ ] Transition effects and visual polish
 - [ ] Notification manager

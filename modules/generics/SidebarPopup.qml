@@ -6,7 +6,8 @@ import "../global"
 PopupWindow {
     id: popup
     color: "transparent"
-    grabFocus: displayedPopup === "programBlocker"
+    readonly property bool keyboardPopup: ["programBlocker", "shortcuts"].includes(displayedPopup)
+    grabFocus: keyboardPopup
 
     required property QsWindow anchorWindow
     required property var popupController
@@ -34,13 +35,13 @@ PopupWindow {
     visible: displayedPopup !== ""
 
     onVisibleChanged: {
-        if (!visible && displayedPopup === "programBlocker" && requestedPopup !== "")
+        if (!visible && keyboardPopup && requestedPopup !== "")
             popupController.closePopup()
     }
 
     Shortcut {
         sequence: "Escape"
-        enabled: popup.visible && popup.displayedPopup === "programBlocker"
+        enabled: popup.visible && popup.keyboardPopup
         onActivated: popup.popupController.closePopup()
     }
     
