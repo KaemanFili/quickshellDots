@@ -1,0 +1,480 @@
+{
+  "version": 4,
+  "name": "Quickshell: composition, popup and theme exploration",
+  "root": "/home/kaemy/.config/quickshell",
+  "revision": "37e36c7428ded88dd99999f92db3c081dbf59708",
+  "services": [
+    {
+      "id": "shell",
+      "name": "Shell composition",
+      "kind": "process entrypoint",
+      "boundary": "Quickshell process; shell.qml Scope",
+      "description": "Instantiates desktop wallpaper, sidebar bar and an empty Context scope."
+    },
+    {
+      "id": "ui",
+      "name": "Bar and popup UI",
+      "kind": "logical UI module",
+      "boundary": "In-process QML; not independently deployed",
+      "description": "Selects a monitor and exposes popup show/toggle/close IPC; theme popup dispatches theme selection."
+    },
+    {
+      "id": "theme",
+      "name": "Theme manager",
+      "kind": "logical singleton",
+      "boundary": "In-process QML; file persistence and subprocess effects",
+      "description": "Loads theme definitions and selection state, synchronizes palette properties and launches desktop theme effects."
+    },
+    {
+      "id": "wallpaper",
+      "name": "Wallpaper surfaces",
+      "kind": "logical rendering module",
+      "boundary": "In-process QML; one Wayland panel per screen",
+      "description": "Loads selected wallpaper and crossfades a ready replacement on a bottom layer surface."
+    },
+    {
+      "id": "hyprland",
+      "name": "Hyprland compositor",
+      "kind": "external system",
+      "boundary": "Outside Quickshell; hyprctl command boundary",
+      "description": "Receives requested active-border color configuration; compositor implementation is outside this repository."
+    }
+  ],
+  "connections": [
+    {
+      "from": "shell",
+      "to": "ui",
+      "label": "Instantiate bar",
+      "payload": "Bar QML component",
+      "evidence": [
+        {
+          "file": "shell.qml",
+          "start_line": 4,
+          "end_line": 8,
+          "snippet": "Scope {\n  Wallpaper {}\n  Bar {}\n  Context {}\n}\n"
+        }
+      ]
+    },
+    {
+      "from": "shell",
+      "to": "wallpaper",
+      "label": "Instantiate wallpaper",
+      "payload": "Wallpaper QML component",
+      "evidence": [
+        {
+          "file": "shell.qml",
+          "start_line": 4,
+          "end_line": 8,
+          "snippet": "Scope {\n  Wallpaper {}\n  Bar {}\n  Context {}\n}\n"
+        }
+      ]
+    },
+    {
+      "from": "ui",
+      "to": "theme",
+      "label": "Apply selected theme",
+      "payload": "modelData theme name",
+      "evidence": [
+        {
+          "file": "modules/popups/ThemeChangerConfig.qml",
+          "start_line": 82,
+          "end_line": 84,
+          "snippet": "                    onClicked: {\n                        ThemeManager.setCurTheme(modelData)\n                    }\n"
+        }
+      ]
+    },
+    {
+      "from": "wallpaper",
+      "to": "theme",
+      "label": "Resolve wallpaper binding",
+      "payload": "wallpaperPath and transition duration",
+      "evidence": [
+        {
+          "file": "modules/Wallpaper.qml",
+          "start_line": 14,
+          "end_line": 15,
+          "snippet": "            readonly property url themeWallpaper: ThemeManager.resolveRepoPath(ThemeManager.wallpaperPath)\n            property int transitionDuration: ThemeManager.themeTransitionDuration\n"
+        }
+      ]
+    },
+    {
+      "from": "ui",
+      "to": "theme",
+      "label": "Bind live palette",
+      "payload": "ThemeManager root object",
+      "evidence": [
+        {
+          "file": "modules/Bar.qml",
+          "start_line": 16,
+          "end_line": 16,
+          "snippet": "  property var theme: ThemeManager.getCurTheme()\n"
+        }
+      ]
+    },
+    {
+      "from": "theme",
+      "to": "hyprland",
+      "label": "Launch border configuration command",
+      "payload": "hyprctl eval with primary/secondary rgba colors",
+      "evidence": [
+        {
+          "file": "modules/global/ThemeManager.qml",
+          "start_line": 206,
+          "end_line": 218,
+          "snippet": "        const secondary = hyprlandColor(themeData.secondaryColor, root.defaultTheme.secondaryColor)\n\n        hyprlandThemeSetter.exec([\n            \"hyprctl\",\n            \"eval\",\n            \"hl.config({ general = { col = { active_border = { colors = { \\\"\"\n                + primary + \"\\\", \\\"\" + secondary\n                + \"\\\" }, angle = 45 } } } })\"\n        ])\n    }\n    function hyprlandColor(value, fallback) {\n        const color = String(value || fallback || \"#444444\")\n        const match = color.match(/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/)\n"
+        }
+      ]
+    }
+  ],
+  "types": [],
+  "relationships": [],
+  "sequences": [
+    {
+      "id": "seq-compose",
+      "service_id": "shell",
+      "name": "Construct desktop scopes",
+      "description": "Declarative composition only; no runtime construction timing is asserted.",
+      "participants": [
+        {
+          "id": "root",
+          "name": "shell.qml Scope",
+          "kind": "QML scope"
+        },
+        {
+          "id": "wp",
+          "name": "Wallpaper",
+          "kind": "QML component"
+        },
+        {
+          "id": "bar",
+          "name": "Bar",
+          "kind": "QML component"
+        },
+        {
+          "id": "ctx",
+          "name": "Context",
+          "kind": "QML component"
+        }
+      ],
+      "messages": [
+        {
+          "from": "root",
+          "to": "wp",
+          "label": "Instantiate",
+          "payload": "Wallpaper {}",
+          "evidence": [
+            {
+              "file": "shell.qml",
+              "start_line": 5,
+              "end_line": 5,
+              "snippet": "  Wallpaper {}\n"
+            }
+          ],
+          "kind": "call"
+        },
+        {
+          "from": "root",
+          "to": "bar",
+          "label": "Instantiate",
+          "payload": "Bar {}",
+          "evidence": [
+            {
+              "file": "shell.qml",
+              "start_line": 6,
+              "end_line": 6,
+              "snippet": "  Bar {}\n"
+            }
+          ],
+          "kind": "call"
+        },
+        {
+          "from": "root",
+          "to": "ctx",
+          "label": "Instantiate empty scope",
+          "payload": "Context {}",
+          "evidence": [
+            {
+              "file": "shell.qml",
+              "start_line": 7,
+              "end_line": 7,
+              "snippet": "  Context {}\n"
+            }
+          ],
+          "kind": "call"
+        }
+      ],
+      "fragments": []
+    },
+    {
+      "id": "seq-popup",
+      "service_id": "ui",
+      "name": "Toggle a registered popup",
+      "description": "IPC handler forwards to guarded toggle; unknown names have no modeled action.",
+      "participants": [
+        {
+          "id": "ipc",
+          "name": "popup IPC handler",
+          "kind": "IPC endpoint"
+        },
+        {
+          "id": "bar",
+          "name": "Bar root",
+          "kind": "QML scope"
+        }
+      ],
+      "messages": [
+        {
+          "from": "ipc",
+          "to": "bar",
+          "label": "togglePopup",
+          "payload": "popupName string",
+          "evidence": [
+            {
+              "file": "modules/Bar.qml",
+              "start_line": 56,
+              "end_line": 56,
+              "snippet": "    function toggle(popupName: string): void { root.togglePopup(popupName) }\n"
+            }
+          ],
+          "kind": "call"
+        },
+        {
+          "from": "bar",
+          "to": "bar",
+          "label": "Toggle active name",
+          "payload": "empty when already active; otherwise popupName",
+          "evidence": [
+            {
+              "file": "modules/Bar.qml",
+              "start_line": 42,
+              "end_line": 46,
+              "snippet": "  function togglePopup(popupName) {\n    if (root.hasPopup(popupName)) {\n      root.activePopup = root.activePopup === popupName ? \"\" : popupName\n    }\n  }\n"
+            }
+          ],
+          "kind": "call"
+        }
+      ],
+      "fragments": [
+        {
+          "kind": "opt",
+          "label": "popupSources contains popupName",
+          "start": 1,
+          "end": 1,
+          "branches": []
+        }
+      ]
+    },
+    {
+      "id": "seq-theme",
+      "service_id": "theme",
+      "name": "Apply a different selected theme",
+      "description": "Representative valid-name, changed-selection path; helper dispatches are summarized as a single self call, not completion.",
+      "participants": [
+        {
+          "id": "popup",
+          "name": "ThemeChangerConfig",
+          "kind": "QML component"
+        },
+        {
+          "id": "tm",
+          "name": "ThemeManager",
+          "kind": "singleton"
+        },
+        {
+          "id": "state",
+          "name": "themeState JsonAdapter",
+          "kind": "in-process persistence adapter"
+        },
+        {
+          "id": "proc",
+          "name": "hyprlandThemeSetter",
+          "kind": "Quickshell Process"
+        }
+      ],
+      "messages": [
+        {
+          "from": "popup",
+          "to": "tm",
+          "label": "setCurTheme",
+          "payload": "selected modelData name",
+          "evidence": [
+            {
+              "file": "modules/popups/ThemeChangerConfig.qml",
+              "start_line": 82,
+              "end_line": 84,
+              "snippet": "                    onClicked: {\n                        ThemeManager.setCurTheme(modelData)\n                    }\n"
+            }
+          ],
+          "kind": "call"
+        },
+        {
+          "from": "tm",
+          "to": "state",
+          "label": "Update persisted selection property",
+          "payload": "themeName when currentTheme differs",
+          "evidence": [
+            {
+              "file": "modules/global/ThemeManager.qml",
+              "start_line": 88,
+              "end_line": 89,
+              "snippet": "        if (themeState.currentTheme !== themeName)\n            themeState.currentTheme = themeName\n"
+            }
+          ],
+          "kind": "call"
+        },
+        {
+          "from": "tm",
+          "to": "tm",
+          "label": "Set current name and synchronize visual values",
+          "payload": "themeData = theme(themeName)",
+          "evidence": [
+            {
+              "file": "modules/global/ThemeManager.qml",
+              "start_line": 96,
+              "end_line": 99,
+              "snippet": "        const themeData = theme(themeName)\n        root.curTheme = themeName\n        syncVisualTheme(themeData)\n        applyTheme(themeData)\n"
+            }
+          ],
+          "kind": "call"
+        },
+        {
+          "from": "tm",
+          "to": "tm",
+          "label": "Dispatch desktop side effects",
+          "payload": "wallpaper, ASCII, Rofi, Kitty, SDDM, Hyprland",
+          "evidence": [
+            {
+              "file": "modules/global/ThemeManager.qml",
+              "start_line": 110,
+              "end_line": 117,
+              "snippet": "    function applyTheme(themeData) {\n        setWallpaper(themeData)\n        setAsciiArt(themeData)\n        setRofiTheme(themeData)\n        setKittyTheme(themeData)\n        setSddmTheme(themeData)\n        setHyprlandTheme(themeData)\n    }\n"
+            }
+          ],
+          "kind": "call"
+        },
+        {
+          "from": "tm",
+          "to": "proc",
+          "label": "Start hyprctl eval",
+          "payload": "active_border colors, angle 45",
+          "evidence": [
+            {
+              "file": "modules/global/ThemeManager.qml",
+              "start_line": 206,
+              "end_line": 218,
+              "snippet": "        const secondary = hyprlandColor(themeData.secondaryColor, root.defaultTheme.secondaryColor)\n\n        hyprlandThemeSetter.exec([\n            \"hyprctl\",\n            \"eval\",\n            \"hl.config({ general = { col = { active_border = { colors = { \\\"\"\n                + primary + \"\\\", \\\"\" + secondary\n                + \"\\\" }, angle = 45 } } } })\"\n        ])\n    }\n    function hyprlandColor(value, fallback) {\n        const color = String(value || fallback || \"#444444\")\n        const match = color.match(/^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/)\n"
+            }
+          ],
+          "kind": "async"
+        }
+      ],
+      "fragments": []
+    },
+    {
+      "id": "seq-wallpaper",
+      "service_id": "wallpaper",
+      "name": "Replace wallpaper on an initialized surface",
+      "description": "Successful different-URL load and animation completion; Qt events are asynchronous.",
+      "participants": [
+        {
+          "id": "tm",
+          "name": "ThemeManager wallpaper binding",
+          "kind": "property source"
+        },
+        {
+          "id": "panel",
+          "name": "wallpaperWindow",
+          "kind": "QML panel"
+        },
+        {
+          "id": "next",
+          "name": "nextWallpaper",
+          "kind": "QML Image"
+        },
+        {
+          "id": "fade",
+          "name": "crossfade",
+          "kind": "NumberAnimation"
+        },
+        {
+          "id": "cur",
+          "name": "currentWallpaper",
+          "kind": "QML Image"
+        }
+      ],
+      "messages": [
+        {
+          "from": "tm",
+          "to": "panel",
+          "label": "Notify themeWallpaper change",
+          "payload": "resolved wallpaper URL",
+          "evidence": [
+            {
+              "file": "modules/Wallpaper.qml",
+              "start_line": 14,
+              "end_line": 15,
+              "snippet": "            readonly property url themeWallpaper: ThemeManager.resolveRepoPath(ThemeManager.wallpaperPath)\n            property int transitionDuration: ThemeManager.themeTransitionDuration\n"
+            }
+          ],
+          "kind": "async"
+        },
+        {
+          "from": "panel",
+          "to": "next",
+          "label": "Prepare replacement",
+          "payload": "stop crossfade, reset opacity, assign source",
+          "evidence": [
+            {
+              "file": "modules/Wallpaper.qml",
+              "start_line": 57,
+              "end_line": 67,
+              "snippet": "            onThemeWallpaperChanged: {\n                if (!initialized)\n                    return\n\n                if (themeWallpaper === currentWallpaper.source)\n                    return\n\n                crossfade.stop()\n                nextWallpaper.opacity = 0\n                nextWallpaper.source = themeWallpaper\n            }\n"
+            }
+          ],
+          "kind": "call"
+        },
+        {
+          "from": "next",
+          "to": "fade",
+          "label": "Restart crossfade when ready",
+          "payload": "Image.Ready and source differs from current",
+          "evidence": [
+            {
+              "file": "modules/Wallpaper.qml",
+              "start_line": 51,
+              "end_line": 54,
+              "snippet": "                onStatusChanged: {\n                    if (status === Image.Ready && source !== currentWallpaper.source)\n                        crossfade.restart()\n                }\n"
+            }
+          ],
+          "kind": "async"
+        },
+        {
+          "from": "fade",
+          "to": "cur",
+          "label": "Commit replacement on finish",
+          "payload": "current source = next source; reset next opacity",
+          "evidence": [
+            {
+              "file": "modules/Wallpaper.qml",
+              "start_line": 83,
+              "end_line": 86,
+              "snippet": "                onFinished: {\n                    currentWallpaper.source = nextWallpaper.source\n                    nextWallpaper.opacity = 0\n                }\n"
+            }
+          ],
+          "kind": "async"
+        }
+      ],
+      "fragments": []
+    }
+  ],
+  "diagnostics": [
+    "Static bounded exploration, not runtime telemetry or measured usage. Coverage: shell composition, popup control, theme selection and wallpaper replacement. No target code, tests, build hooks or helper scripts executed.",
+    "Working tree initially dirty: config/theme-state.json and sddm/themes/simple/theme.conf modified. Revision identifies HEAD, not an exact clean-tree snapshot. These modified config contents were not read or embedded.",
+    "Type projection intentionally empty: inspected implementation is QML/JavaScript; v4 type kinds are struct/interface. QML objects are not fabricated as Go structs. No type relationship claims.",
+    "Context.qml contains an empty Scope. Other modules (network, program blocker and its Python worker, system stats, audio, workspace controls), detailed popup loading and configuration assets are outside this snapshot coverage.",
+    "ThemeManager also dispatches wallpaper persistence, ASCII cache, Rofi, Kitty and SDDM helpers. Their subprocess implementations, external files, command completion, failures and startup FileView readiness/error paths are omitted from sequences. Hyprland is external; no internal operation sequence is asserted for it.",
+    "Theme fanout launches asynchronous processes; sequence order denotes dispatch order only, not completion or timing. Same-theme reapplication, missing theme fallback, external file changes and startup initialization are omitted from selected-theme sequence.",
+    "Wallpaper sequence covers an initialized surface with a different URL that loads successfully; initialization, unchanged URL, load failure and interrupted crossfade are omitted. No invented activation spans.",
+    "Evidence excerpts are exact source text with original line endings; all paths and ranges are checked against the repository before and after artifact creation."
+  ]
+}
