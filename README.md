@@ -158,6 +158,8 @@ The shortcuts popup could become dynamic by reading Hyprland configuration files
 
 ### Theme Changer
 
+Each theme in `config/themes.json` can set `kittyTextColor` independently of `defaultTextColor`, keeping terminal text readable without changing menu colours. It controls Kitty's default text, normal/bright white ANSI text, and cursor; omitted values fall back to `defaultTextColor`. Switch themes (or reselect your theme) to regenerate the Kitty include. Optional `kittyPrimaryColor` and `kittyQuaternaryColor` override ANSI text slots 6/14 and 2/10 respectively, without changing menu colours or terminal tab styling. PB uses these to keep its pink accent text legible. Background opacity still affects perceived contrast.
+
 Theme changes now update Quickshell, wallpaper, terminal ASCII art, Rofi, and Kitty. Theme colors and each theme's optional `asciiPath` live in `config/themes.json`; the selected art is copied to `~/.cache/quickshell/current-ascii.txt` for Fastfetch. If the property is absent or its file does not exist, Fastfetch uses its original logo. Rofi and Kitty active theme files are generated under the user's config directory. Helper scripts live under `scripts`.
 
 ### Visual Polish

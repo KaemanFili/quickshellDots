@@ -12,9 +12,13 @@ background="${8:-}"
 foreground="${9:-}"
 border="${10:-}"
 background_opacity="${11:-1.0}"
+# Optional terminal-only text override; older callers keep their foreground.
+terminal_text="${12:-$foreground}"
+terminal_primary="${13:-$primary}"
+terminal_quaternary="${14:-$quaternary}"
 
 if [[ -z "$config_path" || -z "$active_theme_path" || -z "$font_family" || -z "$primary" || -z "$secondary" || -z "$tertiary" || -z "$quaternary" || -z "$background" || -z "$foreground" || -z "$border" || -z "$background_opacity" ]]; then
-    echo "usage: set-kitty-theme <config_path> <active_theme_path> <font_family> <primary> <secondary> <tertiary> <quaternary> <background> <foreground> <border> [background_opacity]" >&2
+    echo "usage: set-kitty-theme <config_path> <active_theme_path> <font_family> <primary> <secondary> <tertiary> <quaternary> <background> <foreground> <border> [background_opacity] [terminal_text] [terminal_primary] [terminal_quaternary]" >&2
     exit 2
 fi
 
@@ -37,7 +41,10 @@ tertiary="$(normalize_color "$tertiary" "#c4c4c4")"
 quaternary="$(normalize_color "$quaternary" "$secondary")"
 background="$(normalize_color "$background" "#222222")"
 foreground="$(normalize_color "$foreground" "#ffffff")"
+foreground="$(normalize_color "$terminal_text" "$foreground")"
 border="$(normalize_color "$border" "#000000")"
+terminal_primary="$(normalize_color "$terminal_primary" "$primary")"
+terminal_quaternary="$(normalize_color "$terminal_quaternary" "$quaternary")"
 
 mkdir -p "$(dirname "$config_path")" "$(dirname "$active_theme_path")"
 
@@ -51,8 +58,8 @@ foreground ${foreground}
 selection_background ${secondary}
 selection_foreground ${background}
 
-cursor ${border}
-cursor_text_color ${primary}
+cursor ${foreground}
+cursor_text_color ${background}
 
 url_color ${secondary}
 active_border_color ${primary}
@@ -67,20 +74,20 @@ tab_bar_background ${background}
 
 color0 ${border}
 color1 ${tertiary}
-color2 ${quaternary}
+color2 ${terminal_quaternary}
 color3 ${secondary}
 color4 ${foreground}
-color5 ${background}
-color6 ${primary}
-color7 ${primary}
+color5 ${tertiary}
+color6 ${terminal_primary}
+color7 ${foreground}
 color8 ${foreground}
 color9 ${tertiary}
-color10 ${quaternary}
+color10 ${terminal_quaternary}
 color11 ${secondary}
 color12 ${foreground}
-color13 ${background}
-color14 ${primary}
-color15 ${background}
+color13 ${tertiary}
+color14 ${terminal_primary}
+color15 ${foreground}
 EOF
 
 mv "$active_theme_tmp" "$active_theme_path"

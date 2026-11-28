@@ -185,7 +185,11 @@ Singleton {
         if (!root.kittyConfigPath || !root.kittyThemePath)
             return
 
-        kittyThemeSetter.exec(themeCommandArgs(root.kittyThemeSetterPath, root.kittyConfigPath, root.kittyThemePath, themeData))
+        kittyThemeSetter.exec(themeCommandArgs(root.kittyThemeSetterPath, root.kittyConfigPath, root.kittyThemePath, themeData).concat([
+            themeData.kittyTextColor || themeData.defaultTextColor || root.defaultTheme.defaultTextColor,
+            themeData.kittyPrimaryColor || themeData.primaryColor || root.defaultTheme.primaryColor,
+            themeData.kittyQuaternaryColor || themeData.quaternaryColor || root.defaultTheme.quaternaryColor
+        ]))
     }
     function setSddmTheme(themeData) {
         sddmThemeSetter.exec([
