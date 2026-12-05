@@ -1,0 +1,4 @@
+singleton ThemeManager 1.0 ThemeManager.qml
+singleton NetworkManager 1.0 NetworkManager.qml
+singleton ProgramBlocker 1.0 ProgramBlocker.qml
+singleton SystemStats 1.0 SystemStats.qml
